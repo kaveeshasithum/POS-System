@@ -1,15 +1,10 @@
 // ==========================================================
-// LOCAL STORAGE KEYS
+// STORAGE KEYS & INITIAL DATA
 // ==========================================================
 
-const APP_BURGERS_KEY = "burger_menu_items_v1";
-const APP_BOTTLES_KEY = "bottle_menu_items_v1";
+const BURGERS_STORAGE_KEY = "burger_menu_items_v1";
+const BOTTLES_STORAGE_KEY = "bottle_menu_items_v1";
 const CUSTOMERS_STORAGE_KEY = "fastfood_customers_v1";
-
-
-// ==========================================================
-// DEFAULT BURGER ITEMS
-// ==========================================================
 
 const INITIAL_BURGERS = [
     { id: "BR001", name: "Classic Beef Burger", price: 1100, desc: "Juicy grilled beef patty with fresh lettuce, tomatoes, and house sauce.", img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&auto=format&fit=crop&q=60" },
@@ -32,84 +27,38 @@ const INITIAL_BURGERS = [
     { id: "BR018", name: "Buffalo Ranch Chicken Burger", price: 1350, desc: "Crispy chicken tossed in tangy buffalo hot sauce, cooled down with creamy ranch dressing.", img: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=500&auto=format&fit=crop&q=60" }
 ];
 
-
-// ==========================================================
-// DEFAULT BOTTLE ITEMS
-// ==========================================================
-
 const INITIAL_BOTTLES = [
-    { id: "BO001", name: "Coca-Cola (500ml Bottle)", price: 250, desc: "Chilled 500ml Coca-Cola bottle to pair perfectly with your burger.", img: "https://images.unsplash.com/photo-1629203851122-3726ecdf080e?w=500&auto=format&fit=crop&q=60" },
-    { id: "BO002", name: "Pepsi (500ml Bottle)", price: 250, desc: "Ice-cold 500ml Pepsi bottle with crisp, refreshing cola taste.", img: "https://images.unsplash.com/photo-1553456558-aff63285bdd1?w=500&auto=format&fit=crop&q=60" },
-    { id: "BO003", name: "Sprite (500ml Bottle)", price: 250, desc: "Chilled 500ml clear lemon-lime soda bottle.", img: "https://images.unsplash.com/photo-1625772299848-391b6a87d7b3?w=500&auto=format&fit=crop&q=60" },
+    { id: "BO001", name: "Coca-Cola (500ml Bottle)", price: 250, desc: "Chilled 500ml Coca-Cola bottle to pair perfectly with your burger.", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4Ix5BehfyekCD_PLxsLvKESRmH_sOH25oWP2T42n3Aw&s=10" },
+    { id: "BO002", name: "Pepsi (500ml Bottle)", price: 250, desc: "Ice-cold 500ml Pepsi bottle with crisp, refreshing cola taste.", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR6ZwotJy03q92pETMrDA2Ch66XR-JoefmcxiitDW-xY40Ebj_3Xm2RgwM&s=10" },
+    { id: "BO003", name: "Sprite (500ml Bottle)", price: 250, desc: "Chilled 500ml clear lemon-lime soda bottle.", img: "https://objectstorage.ap-mumbai-1.oraclecloud.com/n/softlogicbicloud/b/cdn/o/products/600-600/100122--01--1592385270.jpeg" },
     { id: "BO004", name: "Fanta Orange (500ml Bottle)", price: 250, desc: "Chilled 500ml sparkling orange soda bottle.", img: "https://images.unsplash.com/photo-1624517452488-04869289c4ca?w=500&auto=format&fit=crop&q=60" },
-    { id: "BO005", name: "7UP (500ml Bottle)", price: 250, desc: "Crisp and bubbly 500ml 7UP soft drink bottle served cold.", img: "https://images.unsplash.com/photo-1581006852262-e4307cf6283a?w=500&auto=format&fit=crop&q=60" },
-    { id: "BO006", name: "Mountain Dew (500ml Bottle)", price: 250, desc: "Chilled 500ml Mountain Dew bottle with bold citrus refreshment.", img: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=500&auto=format&fit=crop&q=60" }
+    { id: "BO005", name: "7UP (500ml Bottle)", price: 250, desc: "Crisp and bubbly 500ml 7UP soft drink bottle served cold.", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/7up_1.jpg/1280px-7up_1.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail" },
+    { id: "BO006", name: "Mountain Dew (500ml Bottle)", price: 250, desc: "Chilled 500ml Mountain Dew bottle with bold citrus refreshment.", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQkhXZE8D93TUwg8TWLj8KOSB6ZCYaFyYmiJZgYIb7Uw&s=10" }
 ];
 
-
-// ==========================================================
-// DEFAULT IMAGES
-// ==========================================================
+const INITIAL_CUSTOMERS = [
+    { id: "CUS001", name: "Kasun Perera", phone: "0771234567", address: "Colombo 05", ordersCount: 1 }
+];
 
 const DEFAULT_BURGER_PHOTO = "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&auto=format&fit=crop&q=60";
 const DEFAULT_BOTTLE_PHOTO = "https://images.unsplash.com/photo-1629203851122-3726ecdf080e?w=500&auto=format&fit=crop&q=60";
-
-
-// ==========================================================
-// GLOBAL VARIABLES
-// ==========================================================
-
-let menuBurgers = [];
-let menuBottles = [];
-let customersArray = [];
-let orderCart = [];
-
-
-// ==========================================================
-// CONVERT VALUE TO NUMBER
-// ==========================================================
 
 function toSafeNumber(val, fallback = 0) {
     const cleaned = Number(String(val ?? "").replace(/[^0-9.-]/g, ""));
     return Number.isFinite(cleaned) ? cleaned : fallback;
 }
 
-
-// ==========================================================
-// READ & SAVE DATA FROM LOCAL STORAGE
-// ==========================================================
-
-function readLinkedStorage(key, fallback) {
+function loadArrayFromStorage(key, fallback) {
     try {
         const raw = localStorage.getItem(key);
         if (!raw) {
             localStorage.setItem(key, JSON.stringify(fallback));
-            return [...fallback];
+            return fallback.map(item => ({ ...item }));
         }
         const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) {
-            return [...fallback];
-        }
-        return parsed.map(item => ({
-            ...item,
-            price: toSafeNumber(item.price, 0)
-        }));
+        return Array.isArray(parsed) ? parsed : fallback.map(item => ({ ...item }));
     } catch {
-        return [...fallback];
-    }
-}
-
-function loadCustomersArray() {
-    try {
-        const raw = localStorage.getItem(CUSTOMERS_STORAGE_KEY);
-        if (!raw) {
-            localStorage.setItem(CUSTOMERS_STORAGE_KEY, JSON.stringify([]));
-            return [];
-        }
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : [];
-    } catch {
-        return [];
+        return fallback.map(item => ({ ...item }));
     }
 }
 
@@ -117,116 +66,103 @@ function saveCustomersArray() {
     localStorage.setItem(CUSTOMERS_STORAGE_KEY, JSON.stringify(customersArray));
 }
 
+let burgers = loadArrayFromStorage(BURGERS_STORAGE_KEY, INITIAL_BURGERS);
+let bottles = loadArrayFromStorage(BOTTLES_STORAGE_KEY, INITIAL_BOTTLES);
+let customersArray = loadArrayFromStorage(CUSTOMERS_STORAGE_KEY, INITIAL_CUSTOMERS);
+let orderCart = [];
 
-// ==========================================================
-// LOAD MENU & CUSTOMER DATA
-// ==========================================================
-
-function syncMenuFromManageStorage() {
-    menuBurgers = readLinkedStorage(APP_BURGERS_KEY, INITIAL_BURGERS);
-    menuBottles = readLinkedStorage(APP_BOTTLES_KEY, INITIAL_BOTTLES);
-    customersArray = loadCustomersArray();
-    renderMainMenuCards();
-    syncCartWithLatestMenu();
+function getMenuSnapshotSignature() {
+    return JSON.stringify({
+        burgers: burgers.map(b => ({ id: b.id, name: b.name, price: toSafeNumber(b.price, 0) })),
+        bottles: bottles.map(d => ({ id: d.id, name: d.name, price: toSafeNumber(d.price, 0) }))
+    });
 }
 
+let lastMenuSignature = getMenuSnapshotSignature();
 
-// ==========================================================
-// AUTO-FILL CUSTOMER & CHECK 25% DISCOUNT ELIGIBILITY
-// ==========================================================
-
-function handleCustomerIdInput() {
-    customersArray = loadCustomersArray();
-    const idVal = (document.getElementById("customerId")?.value || "").trim().toUpperCase();
-    const statusEl = document.getElementById("customerStatusText");
-
-    const foundCustomer = customersArray.find(c => String(c.id).toUpperCase() === idVal);
-
-    if (foundCustomer) {
-        if (document.getElementById("customerName")) document.getElementById("customerName").value = foundCustomer.name || "";
-        if (document.getElementById("customerPhone")) document.getElementById("customerPhone").value = foundCustomer.phone || "";
-        if (document.getElementById("customerAddress")) document.getElementById("customerAddress").value = foundCustomer.address || "";
-
-        if (statusEl) {
-            if (Number(foundCustomer.ordersCount || 0) > 0) {
-                statusEl.innerText = `Returning Customer (${foundCustomer.ordersCount} previous orders) — 25% Discount Applied!`;
-                statusEl.className = "text-success d-block mt-1 fw-semibold";
-            } else {
-                statusEl.innerText = "Registered Customer — 25% Discount applies if order > Rs. 3,000.";
-                statusEl.className = "text-warning d-block mt-1";
-            }
-        }
-    } else if (statusEl) {
-        statusEl.innerText = idVal ? "New Customer — 25% Discount applies if order > Rs. 3,000." : "";
-        statusEl.className = "text-secondary d-block mt-1";
-    }
-
-    renderCartBill();
-}
-
-function calculateBillDetails() {
-    let totalQty = 0;
-    let subtotal = 0;
-
-    orderCart.forEach(item => {
-        const unitPrice = toSafeNumber(item.price, 0);
-        const qty = Math.max(1, toSafeNumber(item.quantity, 1));
-        totalQty += qty;
-        subtotal += unitPrice * qty;
+function refreshMenuFromStorage(force = false) {
+    const latestBurgers = loadArrayFromStorage(BURGERS_STORAGE_KEY, INITIAL_BURGERS);
+    const latestBottles = loadArrayFromStorage(BOTTLES_STORAGE_KEY, INITIAL_BOTTLES);
+    const nextSig = JSON.stringify({
+        burgers: latestBurgers.map(b => ({ id: b.id, name: b.name, price: toSafeNumber(b.price, 0) })),
+        bottles: latestBottles.map(d => ({ id: d.id, name: d.name, price: toSafeNumber(d.price, 0) }))
     });
 
-    const idVal = (document.getElementById("customerId")?.value || "").trim().toUpperCase();
-    const foundCustomer = customersArray.find(c => String(c.id).toUpperCase() === idVal);
-
-    const isReturningCustomer = Boolean(foundCustomer && Number(foundCustomer.ordersCount || 0) > 0);
-    const isOver3000 = subtotal > 3000;
-
-    let discountAmount = 0;
-    let discountReason = "";
-
-    if (subtotal > 0 && (isReturningCustomer || isOver3000)) {
-        discountAmount = Math.round(subtotal * 0.25);
-        discountReason = isReturningCustomer && isOver3000
-            ? "25% Returning + >Rs.3000"
-            : isReturningCustomer
-                ? "25% Returning Customer"
-                : "25% Order > Rs.3000";
+    if (force || nextSig !== lastMenuSignature) {
+        burgers = latestBurgers;
+        bottles = latestBottles;
+        lastMenuSignature = nextSig;
+        renderMainMenuCards();
+        syncCartWithLatestMenu();
     }
-
-    const deliveryFee = orderCart.length > 0 ? 200 : 0;
-    const total = Math.max(0, subtotal - discountAmount + deliveryFee);
-
-    return { totalQty, subtotal, discountAmount, discountReason, deliveryFee, total };
 }
 
+window.addEventListener("storage", (e) => {
+    if (e.key === BURGERS_STORAGE_KEY || e.key === BOTTLES_STORAGE_KEY) {
+        refreshMenuFromStorage(true);
+    } else if (e.key === CUSTOMERS_STORAGE_KEY) {
+        customersArray = loadArrayFromStorage(CUSTOMERS_STORAGE_KEY, INITIAL_CUSTOMERS);
+        handleCustomerIdInput();
+    }
+});
 
-// ==========================================================
-// RENDER BURGER AND BOTTLE CARDS
-// ==========================================================
+window.addEventListener("focus", () => {
+    refreshMenuFromStorage(false);
+    customersArray = loadArrayFromStorage(CUSTOMERS_STORAGE_KEY, INITIAL_CUSTOMERS);
+});
+
+setInterval(() => {
+    refreshMenuFromStorage(false);
+}, 1000);
+
+window.receiveMenuFromManage = function (updatedBurgers, updatedBottles) {
+    if (Array.isArray(updatedBurgers)) burgers = updatedBurgers;
+    if (Array.isArray(updatedBottles)) bottles = updatedBottles;
+    lastMenuSignature = getMenuSnapshotSignature();
+    renderMainMenuCards();
+    syncCartWithLatestMenu();
+};
+
+function updateFeaturedPrices() {
+    ["BR001", "BR004"].forEach(id => {
+        const found = burgers.find(b => b.id === id);
+        const priceEl = document.getElementById(`featured-price-${id}`);
+        if (found && priceEl) {
+            priceEl.innerText = `Price: Rs. ${toSafeNumber(found.price, 0)}`;
+        }
+    });
+}
+
+function updateNavbarCounts() {
+    const burgerLink = document.querySelector('a[href="#burger-section"]');
+    const drinksLink = document.querySelector('a[href="#drinks-section"]');
+    if (burgerLink) burgerLink.innerText = `Burgers (${burgers.length})`;
+    if (drinksLink) drinksLink.innerText = `Bottled Drinks (${bottles.length})`;
+}
 
 function renderMainMenuCards() {
-    const burgerList = document.getElementById("burgerList");
-    const drinksList = document.getElementById("bottleList");
+    const burgerList = document.getElementById("burger-list") || document.getElementById("burgerList");
+    const drinksList = document.getElementById("drinks-list") || document.getElementById("bottleList");
+    const burgerCountText = document.getElementById("burger-count-text");
+    const bottleCountText = document.getElementById("bottle-count-text");
 
     if (burgerList) {
-        burgerList.innerHTML = menuBurgers
-            .map(item => buildCardHTML(item, "burger"))
-            .join("");
+        burgerList.innerHTML = burgers.map(item => buildCardHTML(item, "burger")).join("");
     }
-
     if (drinksList) {
-        drinksList.innerHTML = menuBottles
-            .map(item => buildCardHTML(item, "bottle"))
-            .join("");
+        drinksList.innerHTML = bottles.map(item => buildCardHTML(item, "bottle")).join("");
+    }
+    if (burgerCountText) {
+        burgerCountText.innerText = `Choose from our ${burgers.length} delicious burgers`;
+    }
+    if (bottleCountText) {
+        bottleCountText.innerText = `Choose from our ${bottles.length} ice-cold bottled drinks`;
     }
 
+    updateFeaturedPrices();
+    updateNavbarCounts();
     runSearchFilter();
 }
-
-
-// ==========================================================
-// BUILD MENU CARD HTML
-// ==========================================================
 
 function buildCardHTML(item, type) {
     const btnClass = type === "bottle" ? "btn-order btn-drink" : "btn-order";
@@ -272,19 +208,21 @@ function buildCardHTML(item, type) {
     `;
 }
 
-
-// ==========================================================
-// UPDATE CART WITH LATEST MENU DATA
-// ==========================================================
+function addToCartById(itemId) {
+    const found = [...burgers, ...bottles].find(i => i.id === itemId);
+    if (!found) return;
+    addToCart(found.id, found.name, found.price);
+}
 
 function syncCartWithLatestMenu() {
-    const allLatest = [...menuBurgers, ...menuBottles];
+    const allLatest = [...burgers, ...bottles];
     orderCart = orderCart
-        .filter(c => allLatest.some(m => m.id === c.id))
+        .filter(c => allLatest.some(m => m.id === c.id || m.name === c.name))
         .map(c => {
-            const latest = allLatest.find(m => m.id === c.id);
+            const latest = allLatest.find(m => m.id === c.id || m.name === c.name);
             return {
                 ...c,
+                id: latest.id,
                 name: latest.name,
                 price: toSafeNumber(latest.price, 0),
                 quantity: Math.max(1, toSafeNumber(c.quantity, 1))
@@ -294,77 +232,55 @@ function syncCartWithLatestMenu() {
     renderCartBill();
 }
 
+function addToCart(idOrName, nameOrPrice, maybePrice) {
+    let id = idOrName;
+    let name = nameOrPrice;
+    let price = maybePrice;
 
-// ==========================================================
-// ADD ITEM TO CART
-// ==========================================================
-
-function addToCart(id, name, price) {
     if (arguments.length === 2) {
-        price = name;
-        name = id;
-
-        const selectedItem = [...menuBurgers, ...menuBottles]
-            .find(item => item.name === name);
-
-        if (selectedItem) {
-            id = selectedItem.id;
-            price = selectedItem.price;
+        price = nameOrPrice;
+        name = idOrName;
+        const foundByName = [...burgers, ...bottles].find(item => item.name === name);
+        if (foundByName) {
+            id = foundByName.id;
+            name = foundByName.name;
+            price = foundByName.price;
+        }
+    } else {
+        const foundById = [...burgers, ...bottles].find(item => item.id === id);
+        if (foundById) {
+            name = foundById.name;
+            price = foundById.price;
         }
     }
 
     const numPrice = toSafeNumber(price, 0);
-    const existing = orderCart.find(item => item.id === id);
+    const existing = orderCart.find(item => item.id === id || item.name === name);
 
     if (existing) {
         existing.quantity++;
         existing.price = numPrice;
     } else {
-        orderCart.push({
-            id: id,
-            name: name,
-            price: numPrice,
-            quantity: 1
-        });
+        orderCart.push({ id, name, price: numPrice, quantity: 1 });
     }
 
     renderCartBill();
-    showAppToast(`${name} added to bill!`);
+    showAppToast(`${name} (Rs. ${numPrice}) added to bill!`);
 }
-
-
-// ==========================================================
-// CHANGE ITEM QUANTITY
-// ==========================================================
 
 function changeQuantity(index, delta) {
     if (!orderCart[index]) return;
-
-    orderCart[index].quantity =
-        toSafeNumber(orderCart[index].quantity, 1) +
-        toSafeNumber(delta, 0);
-
+    orderCart[index].quantity = toSafeNumber(orderCart[index].quantity, 1) + toSafeNumber(delta, 0);
     if (orderCart[index].quantity <= 0) {
         orderCart.splice(index, 1);
     }
-
     renderCartBill();
 }
-
-
-// ==========================================================
-// REMOVE ITEM FROM CART
-// ==========================================================
 
 function removeFromCart(index) {
     orderCart.splice(index, 1);
     renderCartBill();
 }
-
-
-// ==========================================================
-// CLEAR CART
-// ==========================================================
 
 function clearCart() {
     orderCart = [];
@@ -372,10 +288,68 @@ function clearCart() {
     showAppToast("Bill cleared.");
 }
 
+function handleCustomerIdInput() {
+    customersArray = loadArrayFromStorage(CUSTOMERS_STORAGE_KEY, INITIAL_CUSTOMERS);
+    const idVal = (document.getElementById("customerId")?.value || "").trim().toUpperCase();
+    const statusEl = document.getElementById("customerStatusText");
+    const foundCustomer = customersArray.find(c => String(c.id).toUpperCase() === idVal);
 
-// ==========================================================
-// RENDER CART BILL
-// ==========================================================
+    if (foundCustomer) {
+        if (document.getElementById("customerName")) document.getElementById("customerName").value = foundCustomer.name || "";
+        if (document.getElementById("customerPhone")) document.getElementById("customerPhone").value = foundCustomer.phone || "";
+        if (document.getElementById("customerAddress")) document.getElementById("customerAddress").value = foundCustomer.address || "";
+
+        if (statusEl) {
+            if (Number(foundCustomer.ordersCount || 0) > 0) {
+                statusEl.innerText = `Returning Customer (${foundCustomer.ordersCount} previous orders) — 25% Discount Applied!`;
+                statusEl.className = "text-success d-block mt-1 fw-semibold";
+            } else {
+                statusEl.innerText = "Registered Customer — 25% Discount applies if order > Rs. 3,000.";
+                statusEl.className = "text-warning d-block mt-1";
+            }
+        }
+    } else if (statusEl) {
+        statusEl.innerText = idVal ? "New Customer — 25% Discount applies if order > Rs. 3,000." : "";
+        statusEl.className = "text-info d-block mt-1";
+    }
+
+    renderCartBill();
+}
+
+function calculateBillDetails() {
+    let totalQty = 0;
+    let subtotal = 0;
+
+    orderCart.forEach(item => {
+        const unitPrice = toSafeNumber(item.price, 0);
+        const qty = Math.max(1, toSafeNumber(item.quantity, 1));
+        totalQty += qty;
+        subtotal += unitPrice * qty;
+    });
+
+    const idVal = (document.getElementById("customerId")?.value || "").trim().toUpperCase();
+    const foundCustomer = customersArray.find(c => String(c.id).toUpperCase() === idVal);
+
+    const isReturningCustomer = Boolean(foundCustomer && Number(foundCustomer.ordersCount || 0) > 0);
+    const isOver3000 = subtotal > 3000;
+
+    let discountAmount = 0;
+    let discountReason = "";
+
+    if (subtotal > 0 && (isReturningCustomer || isOver3000)) {
+        discountAmount = Math.round(subtotal * 0.25);
+        discountReason = isReturningCustomer && isOver3000
+            ? "25% Returning + >Rs.3000"
+            : isReturningCustomer
+                ? "25% Returning Customer"
+                : "25% Order > Rs.3000";
+    }
+
+    const deliveryFee = orderCart.length > 0 ? 200 : 0;
+    const total = Math.max(0, subtotal - discountAmount + deliveryFee);
+
+    return { totalQty, subtotal, discountAmount, discountReason, deliveryFee, total };
+}
 
 function renderCartBill() {
     const cartItemsEl = document.getElementById("cart-items");
@@ -395,12 +369,9 @@ function renderCartBill() {
             <div class="text-center py-5 empty-bill-msg">
                 <i class="bi bi-bag-plus display-5 d-block mb-2"></i>
                 <p class="mb-0">No items added yet.</p>
-                <small>
-                    Click "Order Now" on the left to add burgers or drinks to your bill.
-                </small>
+                <small>Click "Order Now" on the left to add burgers or drinks to your bill.</small>
             </div>
         `;
-
         if (cartCountEl) cartCountEl.innerText = "0";
         if (badgeEl) badgeEl.innerText = "0 Items";
         if (subtotalEl) subtotalEl.innerText = "Rs. 0";
@@ -456,11 +427,6 @@ function renderCartBill() {
     if (totalEl) totalEl.innerText = `Rs. ${bill.total}`;
 }
 
-
-// ==========================================================
-// CHECKOUT & SAVE CUSTOMER IN ARRAY
-// ==========================================================
-
 function checkout() {
     if (orderCart.length === 0) {
         Swal.fire({
@@ -501,9 +467,11 @@ function checkout() {
         confirmButtonText: "Card",
         cancelButtonText: "Cash"
     }).then((result) => {
-        const paymentMethod = result.isConfirmed ? "Card" : "Cash";
+        if (!result.isConfirmed && result.dismiss !== Swal.DismissReason.cancel) {
+            return;
+        }
 
-        customersArray = loadCustomersArray();
+        const paymentMethod = result.isConfirmed ? "Card" : "Cash";
         const existingIndex = customersArray.findIndex(c => String(c.id).toUpperCase() === customerId);
 
         if (existingIndex !== -1) {
@@ -551,17 +519,11 @@ function checkout() {
     });
 }
 
-
-// ==========================================================
-// SEARCH FILTER
-// ==========================================================
-
 function runSearchFilter() {
     const searchEl = document.getElementById("searchInput");
     if (!searchEl) return;
 
     const q = searchEl.value.trim().toLowerCase();
-
     document.querySelectorAll(".food-item").forEach(card => {
         const id = (card.getAttribute("data-id") || "").toLowerCase();
         const name = (card.getAttribute("data-name") || "").toLowerCase();
@@ -574,38 +536,10 @@ function runSearchFilter() {
     });
 }
 
-
-// ==========================================================
-// SEARCH EVENT
-// ==========================================================
-
 const searchBox = document.getElementById("searchInput");
 if (searchBox) {
     searchBox.addEventListener("keyup", runSearchFilter);
 }
-
-
-// ==========================================================
-// DETECT LOCAL STORAGE CHANGES
-// ==========================================================
-
-window.addEventListener("storage", function (e) {
-    if (e.key === APP_BURGERS_KEY || e.key === APP_BOTTLES_KEY || e.key === CUSTOMERS_STORAGE_KEY) {
-        syncMenuFromManageStorage();
-    }
-});
-
-
-// ==========================================================
-// UPDATE WHEN RETURNING TO HOME PAGE
-// ==========================================================
-
-window.addEventListener("focus", syncMenuFromManageStorage);
-
-
-// ==========================================================
-// SHOW TOAST MESSAGE
-// ==========================================================
 
 function showAppToast(message) {
     const msgEl = document.getElementById("toast-message");
@@ -617,10 +551,5 @@ function showAppToast(message) {
     toast.show();
 }
 
-
-// ==========================================================
-// INITIALIZE HOME PAGE
-// ==========================================================
-
-syncMenuFromManageStorage();
+renderMainMenuCards();
 renderCartBill();

@@ -1,4 +1,3 @@
-//st key
 const BURGERS_STORAGE_KEY = "burger_menu_items_v1";
 const BOTTLES_STORAGE_KEY = "bottle_menu_items_v1";
 
@@ -24,12 +23,12 @@ const DEFAULT_BURGERS = [
 ];
 
 const DEFAULT_BOTTLES = [
-    { id: "BO001", name: "Coca-Cola (500ml Bottle)", price: 250, desc: "Chilled 500ml Coca-Cola bottle to pair perfectly with your burger.", img: "https://images.unsplash.com/photo-1629203851122-3726ecdf080e?w=500&auto=format&fit=crop&q=60" },
-    { id: "BO002", name: "Pepsi (500ml Bottle)", price: 250, desc: "Ice-cold 500ml Pepsi bottle with crisp, refreshing cola taste.", img: "https://images.unsplash.com/photo-1553456558-aff63285bdd1?w=500&auto=format&fit=crop&q=60" },
-    { id: "BO003", name: "Sprite (500ml Bottle)", price: 250, desc: "Chilled 500ml clear lemon-lime soda bottle.", img: "https://images.unsplash.com/photo-1625772299848-391b6a87d7b3?w=500&auto=format&fit=crop&q=60" },
+    { id: "BO001", name: "Coca-Cola (500ml Bottle)", price: 250, desc: "Chilled 500ml Coca-Cola bottle to pair perfectly with your burger.", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4Ix5BehfyekCD_PLxsLvKESRmH_sOH25oWP2T42n3Aw&s=10" },
+    { id: "BO002", name: "Pepsi (500ml Bottle)", price: 250, desc: "Ice-cold 500ml Pepsi bottle with crisp, refreshing cola taste.", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR6ZwotJy03q92pETMrDA2Ch66XR-JoefmcxiitDW-xY40Ebj_3Xm2RgwM&s=10" },
+    { id: "BO003", name: "Sprite (500ml Bottle)", price: 250, desc: "Chilled 500ml clear lemon-lime soda bottle.", img: "https://objectstorage.ap-mumbai-1.oraclecloud.com/n/softlogicbicloud/b/cdn/o/products/600-600/100122--01--1592385270.jpeg" },
     { id: "BO004", name: "Fanta Orange (500ml Bottle)", price: 250, desc: "Chilled 500ml sparkling orange soda bottle.", img: "https://images.unsplash.com/photo-1624517452488-04869289c4ca?w=500&auto=format&fit=crop&q=60" },
-    { id: "BO005", name: "7UP (500ml Bottle)", price: 250, desc: "Crisp and bubbly 500ml 7UP soft drink bottle served cold.", img: "https://images.unsplash.com/photo-1581006852262-e4307cf6283a?w=500&auto=format&fit=crop&q=60" },
-    { id: "BO006", name: "Mountain Dew (500ml Bottle)", price: 250, desc: "Chilled 500ml Mountain Dew bottle with bold citrus refreshment.", img: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=500&auto=format&fit=crop&q=60" }
+    { id: "BO005", name: "7UP (500ml Bottle)", price: 250, desc: "Crisp and bubbly 500ml 7UP soft drink bottle served cold.", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/7up_1.jpg/1280px-7up_1.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail" },
+    { id: "BO006", name: "Mountain Dew (500ml Bottle)", price: 250, desc: "Chilled 500ml Mountain Dew bottle with bold citrus refreshment.", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQkhXZE8D93TUwg8TWLj8KOSB6ZCYaFyYmiJZgYIb7Uw&s=10" }
 ];
 
 const FALLBACK_BURGER_IMG = "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&auto=format&fit=crop&q=60";
@@ -42,27 +41,34 @@ function loadMenuList(key, fallback) {
     try {
         const raw = localStorage.getItem(key);
         if (!raw) {
+            //Default Data Save
             localStorage.setItem(key, JSON.stringify(fallback));
-            return [...fallback];
+            //map - iterm process     Spread Operator copy propaty
+            return fallback.map(item => ({ ...item }));
         }
         const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : [...fallback];
+        return Array.isArray(parsed) ? parsed : fallback.map(item => ({ ...item }));
     } catch {
-        return [...fallback];
+        return fallback.map(item => ({ ...item }));
     }
 }
 
 function saveMenuToLocalStorage() {
     localStorage.setItem(BURGERS_STORAGE_KEY, JSON.stringify(burgers));
     localStorage.setItem(BOTTLES_STORAGE_KEY, JSON.stringify(bottles));
+    if (window.opener && typeof window.opener.receiveMenuFromManage === "function") {
+        window.opener.receiveMenuFromManage(burgers, bottles);
+    }
 }
 
 function suggestNextId() {
     const idInput = document.getElementById("newId");
+    //drp down
     const catSelect = document.getElementById("newCategory");
     if (!idInput || !catSelect) return;
 
     const isBurger = catSelect.value === "burger";
+    //Ternary Operator
     const list = isBurger ? burgers : bottles;
     const prefix = isBurger ? "BR" : "BO";
 
@@ -82,16 +88,19 @@ function populateManageDropdown() {
     const selectEl = document.getElementById("selectManageItem");
     const priceInput = document.getElementById("updatePriceInput");
     if (!selectEl || !priceInput) return;
-
+//const allItems = [...burgers, ...bottles]=arry  ["Burger 1", "Burger 2", "Bottle 1", "Bottle 2"]
     const allItems = [...burgers, ...bottles];
     if (allItems.length === 0) {
+        //add drop down
         selectEl.innerHTML = `<option value="">No items available</option>`;
         priceInput.value = "";
         return;
     }
 
     const prev = selectEl.value;
+    //start iterm add droupdown
     selectEl.innerHTML = allItems
+    //HTML Option  Convert
         .map(item => `<option value="${item.id}">[${item.id}] ${item.name} — Rs. ${item.price}</option>`)
         .join("");
 
@@ -105,11 +114,11 @@ function syncSelectedPrice() {
     const selectEl = document.getElementById("selectManageItem");
     const priceInput = document.getElementById("updatePriceInput");
     if (!selectEl || !priceInput) return;
-
+//find() Method 
     const found = [...burgers, ...bottles].find(item => item.id === selectEl.value);
     priceInput.value = found ? found.price : "";
 }
-
+//HTML Tables Data
 function renderManageTables() {
     const bTbody = document.getElementById("manage-burgers-tbody");
     const dTbody = document.getElementById("manage-bottles-tbody");
@@ -186,18 +195,26 @@ function updateItemPrice() {
     const newPrice = parseInt(document.getElementById("updatePriceInput").value, 10);
 
     if (!id || isNaN(newPrice) || newPrice <= 0) {
-        showManageToast("Select an item and enter a valid price.");
+        Swal.fire({
+            title: "Invalid Price!",
+            text: "Please select an item and enter a valid price.",
+            icon: "warning",
+            confirmButtonColor: "#dc2626"
+        });
         return;
     }
 
     let updatedName = "";
+
     const b = burgers.find(item => item.id === id);
+
     if (b) {
         b.price = newPrice;
         updatedName = b.name;
     }
 
     const d = bottles.find(item => item.id === id);
+
     if (d) {
         d.price = newPrice;
         updatedName = d.name;
@@ -207,21 +224,49 @@ function updateItemPrice() {
 
     saveMenuToLocalStorage();
     renderManageView();
-    showManageToast(`Updated ${id} (${updatedName}) price to Rs. ${newPrice}`);
-}
 
+    Swal.fire({
+        title: "Update Successful!",
+        text: `${updatedName} price updated to Rs. ${newPrice}`,
+        icon: "success",
+        confirmButtonText: "OK",
+        confirmButtonColor: "#dc2626"
+    });
+}
 function deleteSelectedItem() {
     const id = document.getElementById("selectManageItem").value;
+
     if (!id) return;
 
-    burgers = burgers.filter(b => b.id !== id);
-    bottles = bottles.filter(d => d.id !== id);
-    saveMenuToLocalStorage();
-    renderManageView();
-    suggestNextId();
-    showManageToast(`Deleted ${id}`);
-}
+    Swal.fire({
+        title: "Are you sure?",
+        text: "Do you want to delete this item?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#dc2626",
+        cancelButtonColor: "#6c757d",
+        confirmButtonText: "Yes, Delete!",
+        cancelButtonText: "Cancel"
+    }).then((result) => {
 
+        if (result.isConfirmed) {
+
+            burgers = burgers.filter(b => b.id !== id);
+            bottles = bottles.filter(d => d.id !== id);
+
+            saveMenuToLocalStorage();
+            renderManageView();
+            suggestNextId();
+
+            Swal.fire({
+                title: "Deleted!",
+                text: "Item has been deleted successfully.",
+                icon: "success",
+                confirmButtonColor: "#dc2626"
+            });
+        }
+    });
+}
 function showManageToast(message) {
     const msgEl = document.getElementById("toast-message");
     const toastEl = document.getElementById("orderToast");
@@ -230,6 +275,7 @@ function showManageToast(message) {
     const toast = bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 2000 });
     toast.show();
 }
+
 
 renderManageView();
 suggestNextId();
