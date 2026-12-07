@@ -71,6 +71,33 @@ let bottles = loadArrayFromStorage(BOTTLES_STORAGE_KEY, INITIAL_BOTTLES);
 let customersArray = loadArrayFromStorage(CUSTOMERS_STORAGE_KEY, INITIAL_CUSTOMERS);
 let orderCart = [];
 
+// ProductMorph Card States
+let expandedCardId = null;
+const cardStateMap = {};
+
+function getCardState(item) {
+    if (!cardStateMap[item.id]) {
+        cardStateMap[item.id] = {
+            qty: 1,
+            variantIndex: 0
+        };
+    }
+    return cardStateMap[item.id];
+}
+
+function getItemVariants(item, type) {
+    if (type === "bottle") {
+        return [
+            { label: "500ml Chilled", color: "#dc2626", extra: 0 },
+            { label: "1L Family", color: "#22c55e", extra: 150 }
+        ];
+    }
+    return [
+        { label: "Regular", color: "#dc2626", extra: 0 },
+        { label: "Extra Cheese", color: "#f59e0b", extra: 200 }
+    ];
+}
+
 function getMenuSnapshotSignature() {
     return JSON.stringify({
         burgers: burgers.map(b => ({ id: b.id, name: b.name, price: toSafeNumber(b.price, 0) })),
@@ -165,47 +192,200 @@ function renderMainMenuCards() {
 }
 
 function buildCardHTML(item, type) {
-    const btnClass = type === "bottle" ? "btn-order btn-drink" : "btn-order";
     const fallbackImg = type === "bottle" ? DEFAULT_BOTTLE_PHOTO : DEFAULT_BURGER_PHOTO;
-    const safeName = String(item.name).replace(/'/g, "\\'");
-    const safePrice = toSafeNumber(item.price, 0);
+    const state = getCardState(item);
+    const variants = getItemVariants(item, type);
+    const activeVariant = variants[state.variantIndex] || variants[0];
+    const unitPrice = toSafeNumber(item.price, 0) + activeVariant.extra;
+    const totalPrice = unitPrice * state.qty;
+    const isExpanded = expandedCardId === item.id;
+    const themeClass = type === "bottle" ? "bottle-theme" : "";
+    const tagText = type === "bottle" ? `${item.id} • CHILLED DRINK` : `${item.id} • GRILLMASTER`;
+
+    const variantButtonsHTML = variants.map((v, idx) => `
+        <button type="button"
+                class="variant-pill ${idx === state.variantIndex ? "active" : ""}"
+                onclick="selectMorphVariant(event, '${item.id}', '${type}', ${idx})">
+            <span class="dot" style="background:${v.color};"></span>
+            ${v.label}
+        </button>
+    `).join("");
 
     return `
-        <div class="col food-item"
+        <div class="food-item morph-card ${themeClass} ${isExpanded ? "expanded" : ""}"
+             id="morph-card-${item.id}"
              data-id="${item.id}"
              data-name="${String(item.name).toLowerCase()}"
-             data-desc="${String(item.desc || "").toLowerCase()}">
-            <div class="card mb-3 h-100">
+             data-desc="${String(item.desc || "").toLowerCase()}"
+             onclick="toggleMorphCard(event, '${item.id}')">
+
+            <!-- COLLAPSED MINI CARD (TAP TO OPEN) -->
+            <div class="morph-collapsed-view">
+                <span class="badge bg-dark text-light border border-danger-subtle">${item.id}</span>
                 <img src="${item.img || fallbackImg}"
                      onerror="this.src='${fallbackImg}'"
-                     class="card-img-top food-img"
+                     class="morph-thumb"
                      alt="${item.name}">
-                <div class="card-body d-flex flex-column">
-                    <div class="d-flex justify-content-between align-items-start gap-2">
-                        <h5 class="card-title mb-1">${item.name}</h5>
-                        <span class="badge bg-dark text-light border border-danger-subtle">
-                            ${item.id}
-                        </span>
+                <div>
+                    <h6 class="fw-bold text-white mb-1">${item.name}</h6>
+                    <div class="price small">Rs. ${toSafeNumber(item.price, 0)}</div>
+                </div>
+                <div class="tap-hint">TAP TO OPEN</div>
+            </div>
+
+            <!-- EXPANDED PRODUCTMORPH VIEW -->
+            <div class="morph-expanded-view" onclick="event.stopPropagation()">
+                <button type="button" class="morph-close-btn" onclick="closeMorphCard(event, '${item.id}')" title="Close">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+
+                <div class="morph-info-side">
+                    <div class="morph-tag">${tagText}</div>
+                    <h3 class="morph-title">${item.name}</h3>
+                    <p class="morph-desc">
+                        ${item.desc || (type === "bottle" ? "Chilled bottled drink." : "Freshly grilled burger.")}
+                    </p>
+
+                    <div class="morph-variants">
+                        ${variantButtonsHTML}
                     </div>
-                    <p class="card-text flex-grow-1">
-                        ${item.desc || (type === "bottle" ? "Chilled bottled drink." : "Freshly prepared burger.")}
-                    </p>
-                    <h5 class="price mb-3">
-                        Price: Rs. ${safePrice}
-                    </h5>
-                    <button class="btn ${btnClass}"
-                            onclick="addToCart('${item.id}', '${safeName}', ${safePrice})">
-                        Order Now
+
+                    <div class="morph-controls-row">
+                        <div class="morph-qty-box">
+                            <button type="button" class="morph-qty-btn"
+                                    onclick="changeMorphQty(event, '${item.id}', '${type}', -1)">−</button>
+                            <span class="fw-bold text-white px-1" id="morph-qty-${item.id}">${state.qty}</span>
+                            <button type="button" class="morph-qty-btn"
+                                    onclick="changeMorphQty(event, '${item.id}', '${type}', 1)">+</button>
+                        </div>
+
+                        <div class="morph-price-display" id="morph-price-${item.id}">
+                            Rs. ${totalPrice}
+                        </div>
+                    </div>
+
+                    <div class="morph-footer-meta">
+                        PREMIUM QUALITY • FRESHLY MADE • FAST DELIVERY
+                    </div>
+                </div>
+
+                <div class="morph-visual-side">
+                    <img src="${item.img || fallbackImg}"
+                         onerror="this.src='${fallbackImg}'"
+                         class="morph-hero-img"
+                         id="morph-img-${item.id}"
+                         alt="${item.name}">
+
+                    <button type="button"
+                            class="btn-morph-cart"
+                            id="morph-add-btn-${item.id}"
+                            onclick="addMorphedItemToCart(event, '${item.id}', '${type}')">
+                        <i class="bi bi-cart3"></i> Add to Bill
                     </button>
-                    <p class="card-text mt-2 mb-0">
-                        <small class="card-meta">
-                            ID: ${item.id} • Available for delivery
-                        </small>
-                    </p>
                 </div>
             </div>
         </div>
     `;
+}
+
+function toggleMorphCard(event, itemId) {
+    if (expandedCardId === itemId) return;
+    expandedCardId = itemId;
+    renderMainMenuCards();
+
+    setTimeout(() => {
+        const el = document.getElementById(`morph-card-${itemId}`);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }, 60);
+}
+
+function closeMorphCard(event, itemId) {
+    if (event) event.stopPropagation();
+    if (expandedCardId === itemId) {
+        expandedCardId = null;
+        renderMainMenuCards();
+    }
+}
+
+function selectMorphVariant(event, itemId, type, variantIdx) {
+    event.stopPropagation();
+    const item = [...burgers, ...bottles].find(i => i.id === itemId);
+    if (!item) return;
+
+    const state = getCardState(item);
+    state.variantIndex = variantIdx;
+    renderMainMenuCards();
+}
+
+function changeMorphQty(event, itemId, type, delta) {
+    event.stopPropagation();
+    const item = [...burgers, ...bottles].find(i => i.id === itemId);
+    if (!item) return;
+
+    const state = getCardState(item);
+    state.qty = Math.max(1, state.qty + delta);
+
+    const variants = getItemVariants(item, type);
+    const activeVariant = variants[state.variantIndex] || variants[0];
+    const totalPrice = (toSafeNumber(item.price, 0) + activeVariant.extra) * state.qty;
+
+    const qtyEl = document.getElementById(`morph-qty-${itemId}`);
+    const priceEl = document.getElementById(`morph-price-${itemId}`);
+    if (qtyEl) qtyEl.innerText = state.qty;
+    if (priceEl) priceEl.innerText = `Rs. ${totalPrice}`;
+}
+
+function addMorphedItemToCart(event, itemId, type) {
+    event.stopPropagation();
+    const item = [...burgers, ...bottles].find(i => i.id === itemId);
+    if (!item) return;
+
+    const state = getCardState(item);
+    const variants = getItemVariants(item, type);
+    const activeVariant = variants[state.variantIndex] || variants[0];
+
+    const finalPrice = toSafeNumber(item.price, 0) + activeVariant.extra;
+    const finalName = state.variantIndex > 0 ? `${item.name} (${activeVariant.label})` : item.name;
+    const cartKey = `${item.id}_${state.variantIndex}`;
+
+    const existing = orderCart.find(c => c.id === cartKey);
+    if (existing) {
+        existing.quantity += state.qty;
+        existing.price = finalPrice;
+    } else {
+        orderCart.push({
+            id: cartKey,
+            baseId: item.id,
+            variantIndex: state.variantIndex,
+            name: finalName,
+            price: finalPrice,
+            quantity: state.qty
+        });
+    }
+
+    renderCartBill();
+    showAppToast(`${finalName} x${state.qty} added to bill!`);
+
+    // Button "Adding..." -> "Added to bill!" animation
+    const btn = document.getElementById(`morph-add-btn-${itemId}`);
+    if (btn) {
+        btn.innerHTML = `<span class="spinner-border spinner-border-sm"></span> Adding...`;
+        setTimeout(() => {
+            btn.classList.add("added-state");
+            btn.innerHTML = `<i class="bi bi-check-lg"></i> Added to bill!`;
+            setTimeout(() => {
+                btn.classList.remove("added-state");
+                btn.innerHTML = `<i class="bi bi-cart3"></i> Add to Bill`;
+            }, 1100);
+        }, 350);
+    }
+
+    // Reset quantity back to 1
+    state.qty = 1;
+    const qtyEl = document.getElementById(`morph-qty-${itemId}`);
+    const priceEl = document.getElementById(`morph-price-${itemId}`);
+    if (qtyEl) qtyEl.innerText = "1";
+    if (priceEl) priceEl.innerText = `Rs. ${finalPrice}`;
 }
 
 function addToCartById(itemId) {
@@ -217,14 +397,24 @@ function addToCartById(itemId) {
 function syncCartWithLatestMenu() {
     const allLatest = [...burgers, ...bottles];
     orderCart = orderCart
-        .filter(c => allLatest.some(m => m.id === c.id || m.name === c.name))
+        .filter(c => {
+            const lookupId = c.baseId || c.id;
+            return allLatest.some(m => m.id === lookupId || m.name === c.name);
+        })
         .map(c => {
-            const latest = allLatest.find(m => m.id === c.id || m.name === c.name);
+            const lookupId = c.baseId || c.id;
+            const latest = allLatest.find(m => m.id === lookupId || m.name === c.name);
+            const isBottle = bottles.some(b => b.id === latest.id);
+            const variants = getItemVariants(latest, isBottle ? "bottle" : "burger");
+            const vIdx = Number.isInteger(c.variantIndex) ? c.variantIndex : 0;
+            const activeVar = variants[vIdx] || variants[0];
+            const updatedPrice = toSafeNumber(latest.price, 0) + activeVar.extra;
+            const updatedName = vIdx > 0 ? `${latest.name} (${activeVar.label})` : latest.name;
+
             return {
                 ...c,
-                id: latest.id,
-                name: latest.name,
-                price: toSafeNumber(latest.price, 0),
+                name: updatedName,
+                price: updatedPrice,
                 quantity: Math.max(1, toSafeNumber(c.quantity, 1))
             };
         });
@@ -261,7 +451,7 @@ function addToCart(idOrName, nameOrPrice, maybePrice) {
         existing.quantity++;
         existing.price = numPrice;
     } else {
-        orderCart.push({ id, name, price: numPrice, quantity: 1 });
+        orderCart.push({ id, baseId: id, variantIndex: 0, name, price: numPrice, quantity: 1 });
     }
 
     renderCartBill();
@@ -369,7 +559,7 @@ function renderCartBill() {
             <div class="text-center py-5 empty-bill-msg">
                 <i class="bi bi-bag-plus display-5 d-block mb-2"></i>
                 <p class="mb-0">No items added yet.</p>
-                <small>Click "Order Now" on the left to add burgers or drinks to your bill.</small>
+                <small>Tap any card on the left to open and add items to your bill.</small>
             </div>
         `;
         if (cartCountEl) cartCountEl.innerText = "0";
@@ -386,11 +576,12 @@ function renderCartBill() {
         const unitPrice = toSafeNumber(item.price, 0);
         const qty = Math.max(1, toSafeNumber(item.quantity, 1));
         const lineTotal = unitPrice * qty;
+        const displayId = item.baseId || item.id;
 
         html += `
             <li class="list-group-item d-flex justify-content-between align-items-center px-2 py-2">
                 <div class="me-2">
-                    <h6 class="mb-0 fw-bold small">${item.id} • ${item.name}</h6>
+                    <h6 class="mb-0 fw-bold small">${displayId} • ${item.name}</h6>
                     <small class="text-muted">Rs. ${unitPrice} x ${qty} = <strong>Rs. ${lineTotal}</strong></small>
                 </div>
                 <div class="d-flex align-items-center gap-1">
