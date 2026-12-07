@@ -130,7 +130,7 @@
 
                 <hr class="my-5 divider-line">
 
-                <!-- BURGER SECTION (MORPH GRID) -->
+                <!-- BURGER SECTION -->
                 <div id="burger-section">
                     <div class="mb-4">
                         <h2 class="section-title">Our Delicious Burgers</h2>
@@ -139,12 +139,12 @@
                         </p>
                     </div>
 
-                    <div id="burger-list" class="morph-grid"></div>
+                    <div id="burger-list" class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4"></div>
                 </div>
 
                 <hr class="my-5 divider-line">
 
-                <!-- BOTTLED DRINKS SECTION (MORPH GRID) -->
+                <!-- BOTTLED DRINKS SECTION -->
                 <div id="drinks-section">
                     <div class="mb-4">
                         <h2 class="section-title drinks-title">
@@ -155,7 +155,7 @@
                         </p>
                     </div>
 
-                    <div id="drinks-list" class="morph-grid"></div>
+                    <div id="drinks-list" class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4"></div>
                 </div>
 
             </div>
@@ -254,15 +254,12 @@
         </div>
     </footer>
 
-    <!-- Toast Notification -->
-    <div class="toast-container position-fixed bottom-0 end-0 p-3">
-        <div id="orderToast" class="toast align-items-center border-0" role="alert">
-            <div class="d-flex">
-                <div class="toast-body" id="toast-message">Added to bill!</div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-            </div>
-        </div>
-    </div>
-
     <!-- SweetAlert2 -->
-    <script src="
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JavaScript -->
+    <script src="app.js"></script>
+</body>
+
+</html>
