@@ -212,12 +212,6 @@ body {
     border-radius: 8px;
 }
 
-.btn-clear:hover {
-    background-color: var(--accent-red);
-    border-color: var(--accent-red);
-    color: #ffffff;
-}
-
 .manager-box {
     background-color: var(--bg-card);
     border: 1px solid #2e2e2e;
