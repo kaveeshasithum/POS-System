@@ -248,13 +248,6 @@ body {
     color: #9a9a9a;
 }
 
-.custom-search-icon {
-    background-color: #181818;
-    color: var(--light-red);
-    border: 1px solid #383838;
-    border-right: none;
-    border-radius: 8px 0 0 8px;
-}
 
 .btn-update {
     font-weight: 700;
