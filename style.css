@@ -226,7 +226,9 @@ body {
     padding: 24px;
 }
 
-
+.update-row {
+    border-top: 1px solid #2e2e2e;
+}
 
 .custom-input {
     background-color: #121212;
