@@ -266,7 +266,12 @@ body {
     transition: all 0.2s ease;
 }
 
-
+.btn-update:hover {
+    background-color: var(--accent-red);
+    border-color: var(--accent-red);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
 
 .btn-delete {
     font-weight: 700;
