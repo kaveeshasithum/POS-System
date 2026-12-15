@@ -290,7 +290,10 @@ body {
     transform: translateY(-1px);
 }
 
-
+.custom-table th {
+    color: var(--light-red);
+    border-color: #2f2f2f;
+}
 
 .custom-table td {
     border-color: #252525;
