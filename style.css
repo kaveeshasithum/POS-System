@@ -237,6 +237,12 @@ body {
     border-radius: 8px;
 }
 
+.custom-input:focus {
+    background-color: #121212;
+    color: var(--text-light);
+    border-color: var(--light-red);
+    box-shadow: 0 0 0 0.2rem rgba(255, 107, 107, 0.2);
+}
 
 .custom-input::placeholder {
     color: #9a9a9a;
