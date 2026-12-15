@@ -230,12 +230,6 @@ body {
     border-top: 1px solid #2e2e2e;
 }
 
-.custom-input {
-    background-color: #121212;
-    color: var(--text-light);
-    border: 1px solid #383838;
-    border-radius: 8px;
-}
 
 .custom-input:focus {
     background-color: #121212;
