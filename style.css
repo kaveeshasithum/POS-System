@@ -218,7 +218,13 @@ body {
     color: #ffffff;
 }
 
-
+.manager-box {
+    background-color: var(--bg-card);
+    border: 1px solid #2e2e2e;
+    border-top: 4px solid var(--accent-red);
+    border-radius: 12px;
+    padding: 24px;
+}
 
 .update-row {
     border-top: 1px solid #2e2e2e;
