@@ -304,9 +304,3 @@ body {
     border-top: 2px solid var(--accent-red);
     color: var(--text-muted);
 }
-
-.toast {
-    background-color: #1c1c1c;
-    color: var(--text-light);
-    border-left: 4px solid var(--accent-red) !important;//
-}
